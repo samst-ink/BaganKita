@@ -22,6 +22,8 @@ iframe{border:0;display:block;position:fixed;top:env(safe-area-inset-top,0px);le
 #m{position:fixed;inset:0;display:grid;place-items:center;color:#e5e7eb;font:600 15px system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
 #m i{display:block;width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#0a84ff;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(360deg)}}
+#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;border-radius:999px;background:rgba(15,23,42,.94);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);white-space:nowrap}
+#upd button{border:0;border-radius:999px;padding:7px 14px;background:#0a84ff;color:#fff;font:inherit;cursor:pointer}#upd b{cursor:pointer;opacity:.6;padding:0 6px;font-size:18px}
 </style>
 </head>
 <body>
@@ -37,22 +39,114 @@ iframe{border:0;display:block;position:fixed;top:env(safe-area-inset-top,0px);le
  */
 (function () {
   var q = new URLSearchParams(location.search);
-  var t = q.get('t') || '';
+  var t = q.get('t') || '', mm = q.get('m') || '';
   var base = location.origin + location.pathname;
-  fetch('config.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (c) {
-    if (!c.url || c.url.indexOf('/exec') < 0) throw new Error('url');
-    var src = c.url + (c.url.indexOf('?') < 0 ? '?' : '&') + 'base=' + encodeURIComponent(base) + (t ? '&t=' + encodeURIComponent(t) : '');
-    var f = document.createElement('iframe');
-    f.src = src;
-    f.allow = 'camera; clipboard-write; web-share';
-    f.title = 'BaganKita';
-    f.onload = function () { var m = document.getElementById('m'); if (m) m.remove(); };
-    document.body.appendChild(f);
+  var LS = function (k, v) { try { if (v === undefined) return localStorage.getItem('bkw_' + k); localStorage.setItem('bkw_' + k, v); } catch (x) { return null; } };
+  var dipasang = false, kini = null;
+  function hapusMuat() { var m = document.getElementById('m'); if (m) m.remove(); }
+  function frame() { var f = document.createElement('iframe'); f.id = 'app'; f.allow = 'camera; clipboard-write; web-share'; f.title = 'BaganKita'; return f; }
+  // Cara lama: halaman dimuat Google lewat alamat /exec (lebih lambat, tapi selalu bisa)
+  function klasik(url) {
+    if (dipasang) return; dipasang = true;
+    var f = frame();
+    f.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'base=' + encodeURIComponent(base) + (t ? '&t=' + encodeURIComponent(t) : '') + (mm ? '&m=' + encodeURIComponent(mm) : '');
+    f.onload = hapusMuat; document.body.appendChild(f);
+  }
+  // Mode cepat: halaman aplikasi disimpan di HP, langsung tampil; data tetap diambil dari Apps Script
+  function cepat(url, html) {
+    if (dipasang) return; dipasang = true;
+    var inj = '<script>window.BK_API=' + JSON.stringify(url) + ';window.BK_Q=' + JSON.stringify({ t: t, m: mm, base: base }) + ';<\/script>';
+    var i = html.indexOf('<head>'); html = i < 0 ? inj + html : html.slice(0, i + 6) + inj + html.slice(i + 6);
+    var f = frame(); f.srcdoc = html; f.onload = hapusMuat; document.body.appendChild(f);
+  }
+  function simpanHtml(url, o) { return caches.open('bk-app').then(function (c) { return c.put('app.json', new Response(JSON.stringify({ url: url, v: o.v, html: o.html }))); }).catch(function () { }); }
+  function bacaHtml() { try { return caches.open('bk-app').then(function (c) { return c.match('app.json'); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; }); } catch (x) { return Promise.resolve(null); } }
+  function ambil(url, mode, ms) {
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, ms);
+    return fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'app=' + mode + '&_=' + Date.now(), { credentials: 'omit', redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(tm); return r.json(); }).then(function (o) { if (!o || !o.v) throw new Error('mode cepat belum aktif'); return o; });
+  }
+  function bannerBaru() {
+    if (document.getElementById('upd')) return;
+    var d = document.createElement('div'); d.id = 'upd';
+    d.innerHTML = '<span>Versi baru BaganKita sudah tersedia</span><button>Muat ulang</button><b>&times;</b>';
+    d.querySelector('button').onclick = function () { location.reload(); };
+    d.querySelector('b').onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+  }
+  function mulai(url) {
+    bacaHtml().then(function (c) {
+      if (c && c.url === url && c.html) {
+        cepat(url, c.html);
+        // cek pembaruan di belakang layar; bila ada, unduh lalu tawarkan muat ulang
+        setTimeout(function () {
+          ambil(url, 'v', 20000).then(function (o) {
+            if (o.v === c.v) return;
+            return ambil(url, 'html', 60000).then(function (n) { return simpanHtml(url, n).then(bannerBaru); });
+          }).catch(function () { });
+        }, 2500);
+        return;
+      }
+      // belum ada simpanan: ambil halaman sekali; bila Code.gs lama (belum ada mode cepat) / gagal, pakai cara lama
+      ambil(url, 'html', 15000).then(function (o) { simpanHtml(url, o); cepat(url, o.html); }).catch(function () { klasik(url); });
+    });
+  }
+  function pakai(c) {
+    if (!c || !c.url || c.url.indexOf('/exec') < 0) throw new Error('url');
     if (c.judul) document.title = c.judul;
+    if (kini === c.url) return; kini = c.url;
+    if (!window.caches || !window.fetch || q.get('klasik') === '1') return klasik(c.url);
+    mulai(c.url);
+  }
+  // config.json: pakai simpanan terakhir agar tidak menunggu jaringan, lalu diperbarui di belakang layar
+  var cc = null; try { cc = JSON.parse(LS('cfg') || 'null'); } catch (x) { }
+  if (cc) { try { pakai(cc); } catch (x) { cc = null; } }
+  fetch('config.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(function (c) {
+    LS('cfg', JSON.stringify(c));
+    if (!cc) pakai(c);
+    else if (c.url !== cc.url) { caches.delete('bk-app').catch(function () { }); location.reload(); }
   }).catch(function () {
-    document.getElementById('m').innerHTML = '<div>Link aplikasi belum diatur.<br><small style="font-weight:400;opacity:.7">Isi alamat /exec Apps Script di file config.json</small></div>';
+    if (!cc) document.getElementById('m').innerHTML = '<div>Link aplikasi belum diatur.<br><small style="font-weight:400;opacity:.7">Isi alamat /exec Apps Script di file config.json</small></div>';
   });
 })();
+// Bagikan gambar (poster / kartu laga) lewat lembar berbagi HP: WhatsApp, Instagram Story, dll.
+// Web Share hanya bisa dari halaman utama, jadi aplikasi (di dalam iframe) mengirim gambarnya ke sini.
+function dataKeFile(u, nama) {
+  var p = String(u).split(','), mime = (p[0].match(/data:([^;]+)/) || [])[1] || 'image/jpeg', b = atob(p[1] || ''), a = new Uint8Array(b.length);
+  for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+  return new File([a], nama || 'BaganKita.jpg', { type: mime });
+}
+function kartuBagi(fileUrl, judul, ya, tidak) {
+  var o = document.getElementById('bkBagi'); if (o) o.remove();
+  o = document.createElement('div'); o.id = 'bkBagi';
+  o.style.cssText = 'position:fixed;inset:0;z-index:9;background:rgba(2,6,23,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))';
+  o.innerHTML = '<div style="width:100%;max-width:420px;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:14px;font:500 14px system-ui,-apple-system,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5)">' +
+    (fileUrl ? '<img src="' + fileUrl + '" style="display:block;max-height:46vh;max-width:100%;margin:0 auto 12px;border-radius:12px">' : '') +
+    '<b style="display:block;font-size:15px;margin-bottom:10px">' + (judul || 'Bagikan') + '</b><div style="display:flex;gap:8px"><button id="bkBgY" style="flex:1;padding:12px;border:0;border-radius:12px;background:#22c55e;color:#04140a;font-weight:800;font-size:15px">Bagikan…</button><button id="bkBgN" style="padding:12px 16px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:15px">Batal</button></div><div style="opacity:.6;font-size:12px;margin-top:8px">Pilih WhatsApp, Instagram (Story/Feed), atau aplikasi lain.</div></div>';
+  document.body.appendChild(o);
+  document.getElementById('bkBgY').onclick = function () { o.remove(); ya(); };
+  document.getElementById('bkBgN').onclick = function () { o.remove(); tidak(); };
+  o.onclick = function (e) { if (e.target === o) { o.remove(); tidak(); } };
+}
+window.addEventListener('message', function (e) {
+  var d = e.data, h = '';
+  try { h = new URL(e.origin).hostname; } catch (x) { return; }
+  if (!d || typeof d !== 'object' || d.bk !== 'share' || !(/\.googleusercontent\.com$/.test(h) || h === 'script.google.com' || (e.origin === location.origin && e.source !== window))) return;
+  var src = e.source, rep = function (o) { try { src.postMessage(Object.assign({ bk: 'shareRes', id: d.id }, o), e.origin); } catch (x) { } };
+  rep({ ack: true });
+  var data = { title: d.title || '', text: d.text || '' };
+  if (d.url) data.url = d.url;
+  var files = [];
+  try { if (d.file) files = [dataKeFile(d.file, d.nama)]; } catch (x) { }
+  if (files.length && navigator.canShare && navigator.canShare({ files: files })) data.files = files;
+  if (!navigator.share || (d.file && !data.files)) return rep({ ok: false, err: 'na' });
+  var bagi = function () { navigator.share(data).then(function () { rep({ ok: true }); }, function (er) { rep({ ok: false, err: er && er.name === 'AbortError' ? 'batal' : String(er && er.message || er) }); }); };
+  // coba langsung (Android/Chrome meneruskan ketukan dari iframe); bila ditolak karena tidak ada ketukan, tampilkan tombol Bagikan
+  navigator.share(data).then(function () { rep({ ok: true }); }, function (er) {
+    if (er && er.name === 'AbortError') return rep({ ok: false, err: 'batal' });
+    kartuBagi(d.file || '', d.judul, bagi, function () { rep({ ok: false, err: 'batal' }); });
+  });
+});
 /** Kartu kecil di halaman utama untuk meminta izin notifikasi (dibutuhkan iPhone: izin hanya dari ketukan di halaman ini). */
 function tanyaIzin(ya, tidak) {
   var o = document.getElementById('bkIzin'); if (o) o.remove();
@@ -68,7 +162,7 @@ function tanyaIzin(ya, tidak) {
 window.addEventListener('message', function (e) {
   var d = e.data, h = '';
   try { h = new URL(e.origin).hostname; } catch (x) { return; }
-  if (!d || typeof d !== 'object' || !d.bk || !(/\.googleusercontent\.com$/.test(h) || h === 'script.google.com')) return;
+  if (!d || typeof d !== 'object' || !d.bk || !(/\.googleusercontent\.com$/.test(h) || h === 'script.google.com' || (e.origin === location.origin && e.source !== window))) return;
   var src = e.source, rep = function (o) { try { src.postMessage(Object.assign({ bk: 'pinRes', id: d.id }, o), e.origin); } catch (x) { } };
   if (d.bk === 'unpin') {
     if (navigator.serviceWorker) navigator.serviceWorker.ready.then(function (r) { return r.getNotifications({ tag: d.tag }); }).then(function (ns) { ns.forEach(function (n) { n.close(); }); }).catch(function () { });
