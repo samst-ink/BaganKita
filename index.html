@@ -53,6 +53,16 @@ iframe{border:0;display:block;position:fixed;top:env(safe-area-inset-top,0px);le
     document.getElementById('m').innerHTML = '<div>Link aplikasi belum diatur.<br><small style="font-weight:400;opacity:.7">Isi alamat /exec Apps Script di file config.json</small></div>';
   });
 })();
+/** Kartu kecil di halaman utama untuk meminta izin notifikasi (dibutuhkan iPhone: izin hanya dari ketukan di halaman ini). */
+function tanyaIzin(ya, tidak) {
+  var o = document.getElementById('bkIzin'); if (o) o.remove();
+  o = document.createElement('div'); o.id = 'bkIzin';
+  o.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;background:#0f172a;color:#f8fafc;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px;font:500 14px system-ui,-apple-system,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)';
+  o.innerHTML = '<b style="display:block;font-size:15px;margin-bottom:4px">Tampilkan skor live di notifikasi?</b><span style="opacity:.75">Izinkan notifikasi agar skor laga yang dipin muncul di layar kunci / pusat notifikasi.</span><div style="display:flex;gap:8px;margin-top:12px"><button id="bkIzY" style="flex:1;padding:11px;border:0;border-radius:12px;background:#22c55e;color:#04140a;font-weight:800;font-size:15px">Izinkan</button><button id="bkIzN" style="padding:11px 16px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:15px">Nanti</button></div>';
+  document.body.appendChild(o);
+  document.getElementById('bkIzY').onclick = function () { o.remove(); ya(); };
+  document.getElementById('bkIzN').onclick = function () { o.remove(); tidak(); };
+}
 // Pin skor laga LIVE ke bar notifikasi ponsel. Aplikasi (di dalam iframe Apps Script) mengirim pesan ke halaman ini,
 // karena izin notifikasi hanya bisa diminta oleh halaman utama (bukan iframe). Isi pesan: skor publik saja.
 window.addEventListener('message', function (e) {
@@ -65,8 +75,10 @@ window.addEventListener('message', function (e) {
     return rep({ ok: true, lepas: true });
   }
   if (d.bk !== 'pin' && d.bk !== 'pinUpd') return;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    sa = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
   rep({ ack: true });
-  if (!('Notification' in window) || !navigator.serviceWorker) return rep({ ok: false, err: 'na' });
+  if (!('Notification' in window) || !navigator.serviceWorker) return rep({ ok: false, err: 'na', ios: ios, sa: sa });
   var tampil = function () {
     navigator.serviceWorker.ready.then(function (r) {
       return r.showNotification(String(d.title || '').slice(0, 120), {
@@ -76,9 +88,11 @@ window.addEventListener('message', function (e) {
       });
     }).then(function () { rep({ ok: true }); }, function (er) { rep({ ok: false, err: String(er && er.message || er) }); });
   };
+  var minta = function () { return Promise.resolve(Notification.requestPermission()).then(function (p) { if (p === 'granted') tampil(); else rep({ ok: false, err: 'izin', ios: ios, sa: sa }); }); };
   if (Notification.permission === 'granted') tampil();
-  else if (Notification.permission === 'denied' || d.bk === 'pinUpd') rep({ ok: false, err: 'izin' });
-  else Notification.requestPermission().then(function (p) { if (p === 'granted') tampil(); else rep({ ok: false, err: 'izin' }); });
+  else if (Notification.permission === 'denied' || d.bk === 'pinUpd') rep({ ok: false, err: 'izin', ios: ios, sa: sa });
+  else if (ios) tanyaIzin(minta, function () { rep({ ok: false, err: 'batal' }); });   // iPhone: izin harus diminta dari ketukan di halaman utama
+  else minta().catch(function () { tanyaIzin(minta, function () { rep({ ok: false, err: 'batal' }); }); });
 });
 // Service worker: syarat agar bisa dipasang sebagai aplikasi (Install app / Tambah ke Layar Utama)
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
