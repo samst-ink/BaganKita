@@ -18,16 +18,32 @@
 <style>
 html,body{margin:0;height:100%;background:#070b18;overflow:hidden}
 /* area aman ponsel (status bar / notch / garis home) agar isi aplikasi tidak tertutup saat dipasang sebagai aplikasi */
-iframe{border:0;display:block;position:fixed;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-#m{position:fixed;inset:0;display:grid;place-items:center;color:#e5e7eb;font:600 15px system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
-#m i{display:block;width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#0a84ff;animation:r 1s linear infinite}
-@keyframes r{to{transform:rotate(360deg)}}
+iframe{border:0;display:block;position:fixed;top:0;bottom:0;left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:100%;height:100dvh}
+/* iframe memenuhi layar (di bawah status bar & garis home); ukuran area aman dikirim ke aplikasi agar isinya tidak tertutup */
+#sf{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* satu-satunya layar muat: tetap tampil di atas aplikasi sampai aplikasi memberi tanda "siap" */
+#m{position:fixed;inset:0;z-index:5;display:grid;place-items:center;color:#fff;text-align:center;padding:24px;font:600 15px -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,system-ui,sans-serif;background:radial-gradient(1200px 700px at 20% 10%,#1e3a8a 0%,transparent 60%),radial-gradient(900px 600px at 90% 90%,#581c87 0%,transparent 60%),#070b18;transition:opacity .25s ease,visibility .25s}
+#m.out{opacity:0;visibility:hidden}
+#m .spl{width:104px;height:104px;margin:0 auto 22px;filter:drop-shadow(0 18px 40px rgba(79,70,229,.55));animation:spPop .7s cubic-bezier(.2,1.4,.4,1) both}
+#m .spl svg{border-radius:24px}
+#m .bkln path{stroke-dasharray:60;stroke-dashoffset:60;animation:spDraw .9s .25s ease-out forwards}
+#m .bkln path:nth-child(2){animation-delay:.35s}#m .bkln path:nth-child(3){animation-delay:.6s}#m .bkln path:nth-child(4){animation-delay:.8s}
+#m .bkwin{transform-origin:44px 32px;animation:spWin .5s 1s cubic-bezier(.2,1.6,.4,1) both}
+#m .spn{font-size:34px;font-weight:800;letter-spacing:-1px;animation:spUp .6s .2s ease-out both}#m .spn b{background:linear-gradient(90deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+#m .spt{margin-top:6px;font-size:14px;font-weight:500;color:rgba(255,255,255,.65);letter-spacing:.3px;animation:spUp .6s .35s ease-out both}
+#m .spb{width:160px;height:4px;margin:26px auto 0;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+#m .spb i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,#3b82f6,#a855f7);animation:spBar 1.1s ease-in-out infinite}
+@keyframes spPop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spWin{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes spUp{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes spBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 16px;border-radius:999px;background:rgba(15,23,42,.94);color:#fff;font:600 13px system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);white-space:nowrap}
 #upd button{border:0;border-radius:999px;padding:7px 14px;background:#0a84ff;color:#fff;font:inherit;cursor:pointer}#upd b{cursor:pointer;opacity:.6;padding:0 6px;font-size:18px}
 </style>
 </head>
 <body>
-<div id="m"><div><div style="width:72px;height:72px;margin:0 auto 14px"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-label="BaganKita"><defs><linearGradient id="bkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".38" stop-color="#4f46e5"/><stop offset=".78" stop-color="#9333ea"/><stop offset="1" stop-color="#db2777"/></linearGradient><radialGradient id="bkR" cx=".22" cy=".14" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="bkW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f7ffb0"/><stop offset=".6" stop-color="#d4f542"/><stop offset="1" stop-color="#84cc16"/></radialGradient><filter id="bkF" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#1e1b4b" flood-opacity=".45"/></filter></defs><rect width="64" height="64" rx="15" fill="url(#bkG)"/><rect width="64" height="64" rx="15" fill="url(#bkR)"/><g class="bkln" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#bkF)"><path d="M11 15h9.5v10H11"/><path d="M11 39h9.5v10H11"/><path d="M20.5 20h6.5v24h-6.5"/><path d="M27 32h6.5"/></g><g filter="url(#bkF)"><circle cx="44" cy="32" r="12.2" fill="#fff" fill-opacity=".16"/><circle class="bkwin" cx="44" cy="32" r="9.3" fill="url(#bkW)"/><path d="M44 27.1l1.53 3.1 3.42.5-2.47 2.41.58 3.4L44 34.9l-3.06 1.61.58-3.4-2.47-2.41 3.42-.5z" fill="#312e81"/></g></svg></div><b style="font-size:22px">BaganKita</b><div style="opacity:.6;font-weight:500;margin:4px 0 14px">Satu Link untuk Semua</div><i></i></div></div>
+<div id="m"><div><div class="spl"><svg viewBox="0 0 64 64" width="100%" height="100%" aria-label="BaganKita"><defs><linearGradient id="bkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset=".38" stop-color="#4f46e5"/><stop offset=".78" stop-color="#9333ea"/><stop offset="1" stop-color="#db2777"/></linearGradient><radialGradient id="bkR" cx=".22" cy=".14" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="bkW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f7ffb0"/><stop offset=".6" stop-color="#d4f542"/><stop offset="1" stop-color="#84cc16"/></radialGradient><filter id="bkF" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#1e1b4b" flood-opacity=".45"/></filter></defs><rect width="64" height="64" rx="15" fill="url(#bkG)"/><rect width="64" height="64" rx="15" fill="url(#bkR)"/><g class="bkln" fill="none" stroke="#fff" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#bkF)"><path d="M11 15h9.5v10H11"/><path d="M11 39h9.5v10H11"/><path d="M20.5 20h6.5v24h-6.5"/><path d="M27 32h6.5"/></g><g filter="url(#bkF)"><circle cx="44" cy="32" r="12.2" fill="#fff" fill-opacity=".16"/><circle class="bkwin" cx="44" cy="32" r="9.3" fill="url(#bkW)"/><path d="M44 27.1l1.53 3.1 3.42.5-2.47 2.41.58 3.4L44 34.9l-3.06 1.61.58-3.4-2.47-2.41 3.42-.5z" fill="#312e81"/></g></svg></div><div class="spn">Bagan<b>Kita</b></div><div class="spt">Satu Link untuk Semua</div><div class="spb"><i></i></div></div></div>
 <script>
 /*
  * Pembungkus GitHub Pages untuk web app Google Apps Script.
@@ -43,21 +59,41 @@ iframe{border:0;display:block;position:fixed;top:env(safe-area-inset-top,0px);le
   var base = location.origin + location.pathname;
   var LS = function (k, v) { try { if (v === undefined) return localStorage.getItem('bkw_' + k); localStorage.setItem('bkw_' + k, v); } catch (x) { return null; } };
   var dipasang = false, kini = null;
-  function hapusMuat() { var m = document.getElementById('m'); if (m) m.remove(); }
-  function frame() { var f = document.createElement('iframe'); f.id = 'app'; f.allow = 'camera; clipboard-write; web-share'; f.title = 'BaganKita'; return f; }
+  // layar muat ditutup saat aplikasi mengirim "siap" (beranda sudah berisi data), bukan saat halamannya baru dimuat
+  var tahan = false;
+  function hapusMuat() { var m = document.getElementById('m'); if (!m || m.dataset.off) return; m.dataset.off = 1; m.classList.add('out'); setTimeout(function () { m.remove(); }, 280); }
+  function saatMuat() { setTimeout(function () { if (!tahan) hapusMuat(); }, 400); setTimeout(hapusMuat, 20000); }   // Code.gs lama tidak mengirim tanda: tutup seperti dulu
+  window.addEventListener('message', function (e) { var d = e.data; if (!d || typeof d !== 'object') return; if (d.bk === 'muat') tahan = true; else if (d.bk === 'siap') hapusMuat(); });
+  // area aman layar (status bar / notch / garis home): iframe tidak menerima env() dari iOS, jadi diukur di sini lalu dikirim
+  var sfEl = document.createElement('div'); sfEl.id = 'sf'; document.body.appendChild(sfEl);
+  window.BK_SAFE = function () { var c = getComputedStyle(sfEl); return { t: parseFloat(c.paddingTop) || 0, b: parseFloat(c.paddingBottom) || 0 }; };
+  function kirimSafe() { var f = document.getElementById('app'); if (!f || !f.contentWindow) return; var v = window.BK_SAFE(); try { f.contentWindow.postMessage({ bk: 'safe', t: v.t, b: v.b }, '*'); } catch (x) { } }
+  window.addEventListener('resize', function () { setTimeout(kirimSafe, 120); }); window.addEventListener('orientationchange', function () { setTimeout(kirimSafe, 300); });
+  function frame() { var f = document.createElement('iframe'); f.id = 'app'; f.allow = 'camera; clipboard-write; web-share'; f.title = 'BaganKita'; f.addEventListener('load', function () { kirimSafe(); setTimeout(kirimSafe, 800); }); return f; }
+  // data awal diminta SEGERA (bersamaan dengan memuat halaman aplikasi) agar beranda lebih cepat tampil
+  function pra(url) {
+    var tok = '', tid = '';
+    try { tok = localStorage.getItem('pbt_tok') || ''; tid = t || (tok ? (localStorage.getItem('pbt_tid') || '') : ''); } catch (x) { }
+    var post = function (a, p) { return fetch(url, { method: 'POST', body: JSON.stringify({ a: a, p: p, tok: tok }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', credentials: 'omit' }).then(function (r) { return r.json(); }); };
+    var pt = tok ? { _tid: tid } : {};
+    window.BK_PRE = { tok: tok, tid: tid, boot: post('boot', Object.assign({ tid: tid }, pt)) };
+    if (tok) { window.BK_PRE.cek = post('cekToken', pt); window.BK_PRE.adm = post('adminData', pt); }
+    ['boot', 'cek', 'adm'].forEach(function (k) { if (window.BK_PRE[k]) window.BK_PRE[k].catch(function () { }); });
+  }
   // Cara lama: halaman dimuat Google lewat alamat /exec (lebih lambat, tapi selalu bisa)
   function klasik(url) {
     if (dipasang) return; dipasang = true;
     var f = frame();
     f.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'base=' + encodeURIComponent(base) + (t ? '&t=' + encodeURIComponent(t) : '') + (mm ? '&m=' + encodeURIComponent(mm) : '') + (dd ? '&daftar=1' : '');
-    f.onload = hapusMuat; document.body.appendChild(f);
+    f.addEventListener('load', saatMuat); document.body.appendChild(f);
   }
   // Mode cepat: halaman aplikasi disimpan di HP, langsung tampil; data tetap diambil dari Apps Script
   function cepat(url, html) {
     if (dipasang) return; dipasang = true;
     var inj = '<script>window.BK_API=' + JSON.stringify(url) + ';window.BK_Q=' + JSON.stringify({ t: t, m: mm, d: dd, base: base }) + ';<\/script>';
     var i = html.indexOf('<head>'); html = i < 0 ? inj + html : html.slice(0, i + 6) + inj + html.slice(i + 6);
-    var f = frame(); f.srcdoc = html; f.onload = hapusMuat; document.body.appendChild(f);
+    if (!window.BK_PRE) { try { pra(url); } catch (x) { } }
+    var f = frame(); f.srcdoc = html; f.addEventListener('load', saatMuat); document.body.appendChild(f);
   }
   function simpanHtml(url, o) { return caches.open('bk-app').then(function (c) { return c.put('app.json', new Response(JSON.stringify({ url: url, v: o.v, html: o.html }))); }).catch(function () { }); }
   function bacaHtml() { try { return caches.open('bk-app').then(function (c) { return c.match('app.json'); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; }); } catch (x) { return Promise.resolve(null); } }
@@ -75,6 +111,8 @@ iframe{border:0;display:block;position:fixed;top:env(safe-area-inset-top,0px);le
     document.body.appendChild(d);
   }
   function mulai(url) {
+    // data awal diminta saat itu juga, bersamaan dengan membaca/mengunduh halaman aplikasi (tidak menunggu bergantian)
+    try { pra(url); } catch (x) { }
     bacaHtml().then(function (c) {
       if (c && c.url === url && c.html) {
         cepat(url, c.html);
