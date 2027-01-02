@@ -78,7 +78,21 @@ iframe{border:0;display:block;position:fixed;top:0;right:0;bottom:0;left:0;width
   // warna latar mengikuti tema aplikasi (area status bar / bilah browser ikut berwarna sama)
   window.addEventListener('message', function (e) { var d = e.data; if (!d || d.bk !== 'warna' || typeof d.c !== 'string' || d.c.length > 40) return; document.documentElement.style.background = d.c; document.body.style.background = d.c; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', d.c); try { localStorage.setItem('bkw_warna', d.c); } catch (x) { } });
   try { var wl = localStorage.getItem('bkw_warna'); if (wl && wl.length < 40) { document.documentElement.style.background = wl; var mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.setAttribute('content', wl); } } catch (x) { }
-  function frame() { var f = document.createElement('iframe'); f.id = 'app'; f.allow = 'camera; clipboard-write; web-share'; f.title = 'BaganKita'; f.addEventListener('load', function () { kirimSafe(); setTimeout(kirimSafe, 800); }); return f; }
+  function frame() { var f = document.createElement('iframe'); f.id = 'app'; f.allow = 'camera; clipboard-write; web-share'; f.title = 'BaganKita'; f.addEventListener('load', function () { pasLayar(); kirimSafe(); setTimeout(kirimSafe, 800); }); return f; }
+  // iPhone/iPad (dipasang di layar utama, status bar transparan): tinggi 100% dihitung TANPA area status bar,
+  // sehingga aplikasi berhenti ± 59 pt sebelum dasar layar. Tinggi iframe disamakan dengan tinggi layar sebenarnya.
+  function pasLayar() {
+    var f = document.getElementById('app'); if (!f) return;
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var sa = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!ios || !sa) { f.style.height = ''; f.style.bottom = ''; document.documentElement.style.height = ''; return; }
+    var land = window.innerWidth > window.innerHeight, sh = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    var kurang = sh - window.innerHeight;
+    if (kurang > 8 && kurang < 120) { f.style.bottom = 'auto'; f.style.height = sh + 'px'; document.documentElement.style.height = sh + 'px'; }
+    else { f.style.height = ''; f.style.bottom = ''; document.documentElement.style.height = ''; }
+  }
+  window.addEventListener('resize', function () { clearTimeout(window._pl); window._pl = setTimeout(function () { pasLayar(); kirimSafe(); }, 150); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { pasLayar(); kirimSafe(); }, 350); });
   // data awal diminta SEGERA (bersamaan dengan memuat halaman aplikasi) agar beranda lebih cepat tampil
   function pra(url) {
     var tok = '', tid = '';
@@ -139,7 +153,7 @@ iframe{border:0;display:block;position:fixed;top:0;right:0;bottom:0;left:0;width
     });
   }
   function pakai(c) {
-    if (!c || !c.url || c.url.indexOf('/exec') < 0) throw new Error('url');
+    if (!c || !c.url || !/^https?:\/\/[^\s]+$/.test(c.url)) throw new Error('url');   // Apps Script (/exec) atau Cloudflare Worker
     if (c.judul) document.title = c.judul;
     if (kini === c.url) return; kini = c.url;
     if (!window.caches || !window.fetch || q.get('klasik') === '1') return klasik(c.url);

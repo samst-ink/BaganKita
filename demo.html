@@ -379,7 +379,7 @@ html .sticky .row .btn{white-space:normal;max-width:100%}
 #busy{position:fixed;top:var(--sat,env(safe-area-inset-top,0px));left:0;right:0;height:4px;z-index:300;pointer-events:none;opacity:0;overflow:hidden;background:rgba(127,127,127,.18);transition:opacity .25s}
 #busy::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,var(--bar1,#2f80ff) 0 14px,var(--bar2,#a855f7) 14px 28px);background-size:56px 100%;animation:bzStripe .6s linear infinite}
 #busy::after{content:"";position:absolute;top:-3px;bottom:-3px;width:28%;left:-30%;background:linear-gradient(90deg,transparent,rgba(212,245,66,.95),transparent);filter:blur(2px);animation:bzRun 1.1s cubic-bezier(.4,0,.2,1) infinite}
-#busy.on{opacity:1}
+#busy.on{opacity:1}#busy{height:3px!important;overflow:visible!important;background:linear-gradient(90deg,transparent,var(--bar1,#2563eb),#a3e635,transparent) 0 0/50% 100% no-repeat!important;animation:bkBar 1s linear infinite;transition:opacity .2s!important}#busy::before,#busy::after{display:none!important}#busyP{display:none!important}@keyframes bkBar{0%{background-position:-60% 0}100%{background-position:160% 0}}@media(prefers-reduced-motion:reduce){#busy{animation:none;background-size:100% 100%!important}}
 @keyframes bzStripe{to{background-position:56px 0}}@keyframes bzRun{to{left:105%}}
 #busyP{position:fixed;left:50%;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 72px);z-index:300;transform:translate(-50%,-12px) scale(.9);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:99px;background:rgba(10,14,28,.88);color:#fff;font:700 12.5px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;letter-spacing:.2px;box-shadow:0 10px 28px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08) inset;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:opacity .2s,transform .25s cubic-bezier(.2,1.3,.4,1)}
 #busyP.on{opacity:1;transform:translate(-50%,0) scale(1);transition-delay:.45s}
@@ -1952,7 +1952,8 @@ img.rkxai{object-fit:cover}
 .impr input{width:18px!important;height:18px;min-height:0!important;flex:none;margin:0}.impr b{display:block;color:var(--ink);font-size:14px}.impr small{display:block;color:var(--mut);font-size:12px}.impr.ada{opacity:.55}
 body{padding-top:var(--sat,env(safe-area-inset-top))}
 #splash{padding:var(--sat,0px) 0 var(--sab,0px)}
-#sbar{position:fixed;top:0;left:0;right:0;height:var(--sat,env(safe-area-inset-top));z-index:46;pointer-events:none;background:color-mix(in srgb,var(--cv,#070b18) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#sbar{position:fixed;top:0;left:0;right:0;height:var(--sat,env(safe-area-inset-top));z-index:46;pointer-events:none;background:color-mix(in srgb,var(--cv,#070b18) 72%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .25s}
+html.gulir #sbar{opacity:1} html[data-ui=v5][data-g]:not([data-dark]){--line:rgba(60,60,67,.2);--line2:rgba(60,60,67,.11)} html[data-ui=v5][data-g]:not([data-dark]) .etc{background:rgba(255,255,255,.7);border-color:rgba(60,60,67,.16);box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 22px rgba(31,61,110,.07)} html[data-ui=v5][data-g]:not([data-dark]) .lfc,html[data-ui=v5][data-g]:not([data-dark]) .lspi,html[data-ui=v5][data-g]:not([data-dark]) .lsc{border-color:rgba(60,60,67,.17);box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 22px rgba(31,61,110,.06)} html[data-ui=v5][data-g]:not([data-dark]) .tut-s.on{border-color:rgba(60,60,67,.17)} html[data-ui=v5][data-g]:not([data-dark]) #top .in{box-shadow:0 0 0 1px rgba(60,60,67,.12),0 8px 24px rgba(31,61,110,.08)} html.tanpanav .wrap{padding-bottom:calc(18px + var(--sab,env(safe-area-inset-bottom)))!important} html.tanpanav main{padding-bottom:6px!important} #netbar{width:100%!important;height:3px;top:var(--sat,env(safe-area-inset-top,0px))!important;background:linear-gradient(90deg,transparent,var(--bar1,#2563eb),#a3e635,transparent) 0 0/50% 100% no-repeat!important;animation:bkBar 1s linear infinite;transition:opacity .25s!important}
 .plist .it.baru{background:rgba(52,211,153,.08);border-radius:12px;animation:pbaru 2.4s ease}@keyframes pbaru{0%{background:rgba(52,211,153,.35)}100%{background:rgba(52,211,153,.08)}}
 .ptip{border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:13px}.ptip>b{display:flex;align-items:center;gap:6px}.ptip b svg,.ptip li svg{width:14px;height:14px;vertical-align:-2px}.ptip ol{margin:6px 0 8px;padding-left:18px}.ptip li{margin:3px 0}
 .tut-w{display:grid;grid-template-columns:minmax(220px,280px) 1fr;gap:22px;align-items:center}@media(max-width:700px){.tut-w{grid-template-columns:1fr;gap:16px}.tut-ph{margin:0 auto}}
@@ -2313,7 +2314,7 @@ window.__rnd=Math.random;(function(){var s=20261224;Math.random=function(){s=(Ma
 /**
  * ============================================================
  *  SISTEM TURNAMEN PICKLEBALL  (Google Apps Script + Google Sheets)
- *  BaganKita versi 2.29.0 · Desember 2026
+ *  BaganKita versi 2.30.0 · Januari 2027
  *  - Grup (round robin) -> Babak Gugur
  *  - Klasemen otomatis: Poin -> Head to Head -> Selisih Game -> Selisih Poin
  *  - Acak tim (Ganda Putra / Putri / Campuran / Mix) berdasarkan kategori
@@ -2343,7 +2344,7 @@ function superAdmin_() { return ADMIN_UTAMA; }
 /** Kontak "Hubungi kami" di bagian bawah beranda. Hanya bisa diubah di sini (tidak bisa dari aplikasi). */
 /** Jumlah maksimal akun pendamping (panitia) untuk setiap admin turnamen. */
 const MAX_PANITIA = 3;
-const KONTAK = { nama: 'SAMST Dev', email: 'samstlab@gmail.com', pengembang: 'SAMST' };
+const KONTAK = { nama: 'SAMST Dev', email: 'windimkrisam@gmail.com', pengembang: 'SAMST' };
 
 const HDR = {
   Turnamen: ['id', 'nama', 'jenis', 'tanggal', 'jamMulai', 'jamSelesai', 'durasi', 'jeda', 'jumlahLapangan',
@@ -2437,7 +2438,10 @@ function api(action, p, token) {
       },
       cekToken: function (x, u) { const a = u ? akun_(u) : null; return a ? akunPublik_(a) : false; },
       fotoData: fotoData_,
-      daftarInfo: daftarInfo_, daftarKirim: daftarKirim_
+      daftarInfo: daftarInfo_, daftarKirim: daftarKirim_,
+      // Pindah ke Cloudflare: hanya bisa dipakai dengan kunci rahasia CF_SECRET (Properti skrip)
+      cfEkspor: cfEkspor_, cfSinkron: cfSinkron_,
+      cfUnggah: cfUnggah_, cfBuang: cfBuang_, cfDaftar: cfDaftar_, cfFolder: cfFolder_
     };
     const READ = { adminData: 1, lagaPrivat: 1, lihatFoto: 1, galeriUrl: 1, pesanLaga: 1, infoBackup: 1, pendaftarList: 1, buktiLihat: 1 };
     let res;
@@ -5544,6 +5548,158 @@ const ADM = {
   simpanAkun: simpanAkun_, hapusAkun: hapusAkun_, ubahProfil: ubahProfil_, gantiPassword: gantiPassword_
 };
 
+/* ==========================================================================
+   Jembatan Cloudflare
+   - cfEkspor : Cloudflare mengambil data lama (spreadsheet, properti, daftar folder/file, isi file)
+   - cfSinkron: Cloudflare mengirim salinan data terbaru → ditulis ke spreadsheet Google yang sama
+   Aktif hanya bila Properti skrip CF_SECRET diisi (Pengaturan proyek → Properti skrip).
+   ========================================================================== */
+function cfKunci_(p) {
+  const s = props_().getProperty('CF_SECRET');
+  if (!s || String(s).length < 16) throw new Error('Jembatan Cloudflare belum diaktifkan (CF_SECRET belum diisi).');
+  if (String((p && p.k) || '') !== s) throw new Error('Kunci jembatan Cloudflare tidak cocok.');
+}
+function cfNilai_(v, h) {
+  if (v instanceof Date) {
+    if (/^jam|istirahat/.test(h || '')) return Utilities.formatDate(v, TZ, 'HH:mm');
+    const t = Utilities.formatDate(v, TZ, 'HH:mm:ss');
+    return Utilities.formatDate(v, TZ, t === '00:00:00' ? 'yyyy-MM-dd' : 'yyyy-MM-dd HH:mm:ss');
+  }
+  return v === null || v === undefined ? '' : v;
+}
+function cfBacaSS_(id) {
+  const ss = SpreadsheetApp.openById(id), o = { id: id, name: ss.getName(), order: [], sheets: {} };
+  let parent = '';
+  try { const it = DriveApp.getFileById(id).getParents(); if (it.hasNext()) parent = it.next().getId(); } catch (e) { }
+  o.parent = parent;
+  ss.getSheets().forEach(function (sh) {
+    const n = sh.getName(), lr = sh.getLastRow(), lc = sh.getLastColumn();
+    o.order.push(n);
+    if (!lr || !lc) { o.sheets[n] = []; return; }
+    const v = sh.getRange(1, 1, lr, lc).getValues(), h = v[0] || [];
+    o.sheets[n] = v.map(function (r, i) { return r.map(function (c, j) { return i === 0 ? cfNilai_(c, '') : cfNilai_(c, String(h[j] || '')); }); });
+  });
+  return o;
+}
+function cfEkspor_(p) {
+  cfKunci_(p);
+  const pr = props_().getProperties();
+  if (p.bagian === 'file') {   // isi file (base64), dibatasi ± 15 MB per panggilan
+    const out = []; let tot = 0;
+    (p.ids || []).slice(0, 40).forEach(function (id) {
+      if (tot > 15000000) return;
+      try { const b = DriveApp.getFileById(id).getBlob(), d = Utilities.base64Encode(b.getBytes()); tot += d.length; out.push({ id: id, mime: b.getContentType(), data: d }); }
+      catch (e) { out.push({ id: id, gagal: String(e && e.message || e) }); }
+    });
+    return { file: out };
+  }
+  // spreadsheet database: semua properti *SS_ID (admin utama + tiap admin turnamen)
+  const ssIds = {}; Object.keys(pr).forEach(function (k) { if (/(^|_)SS_ID$/.test(k) && pr[k]) ssIds[pr[k]] = 1; });
+  if (p.bagian === 'ss') return { ss: (p.ids || []).slice(0, 3).map(cfBacaSS_) };
+  // daftar folder & file di bawah semua folder ROOT / LOGO
+  const nodes = [], lihat = {}, galat = [];
+  function jalan(f, parent) {
+    const id = f.getId(); if (lihat[id]) return; lihat[id] = 1;
+    nodes.push({ id: id, k: 'd', name: f.getName(), parent: parent, trashed: false, created: f.getDateCreated().getTime() });
+    const fi = f.getFiles();
+    while (fi.hasNext()) {
+      try {   // satu file bermasalah tidak menghentikan seluruh daftar
+        const x = fi.next(); if (x.isTrashed()) continue;
+        const mt = x.getMimeType(); if (mt === 'application/vnd.google-apps.spreadsheet') continue;
+        let sh = 'PRIVATE'; try { sh = String(x.getSharingAccess()); } catch (e) { }
+        let sz = 0; try { sz = x.getSize(); } catch (e) { }
+        nodes.push({ id: x.getId(), k: 'f', name: x.getName(), parent: id, trashed: false, mime: mt, share: sh === 'ANYONE_WITH_LINK' || sh === 'ANYONE' ? 'ANYONE_WITH_LINK' : 'PRIVATE', created: x.getDateCreated().getTime(), size: sz });
+      } catch (e) { galat.push(String(e && e.message || e)); }
+    }
+    const fo = f.getFolders(); while (fo.hasNext()) { try { const y = fo.next(); if (!y.isTrashed()) jalan(y, id); } catch (e) { galat.push(String(e && e.message || e)); } }
+  }
+  Object.keys(pr).forEach(function (k) { if (/(^|_)(ROOT_ID|LOGO_ID)$/.test(k) && pr[k]) { try { jalan(DriveApp.getFolderById(pr[k]), 'root'); } catch (e) { galat.push(k + ': ' + (e && e.message || e)); } } });
+  const rahasia = { CF_SECRET: 1 };
+  const props = {}; Object.keys(pr).forEach(function (k) { if (!rahasia[k]) props[k] = pr[k]; });
+  return { props: props, ssIds: Object.keys(ssIds), drive: nodes, galat: galat.slice(0, 20), tz: TZ, versi: 'BaganKita ' + (typeof APP_VER_GS !== 'undefined' ? APP_VER_GS : '') };
+}
+/** Tulis salinan dari Cloudflare ke spreadsheet Google. p.ss = [{id, gid, name, sheets:{nama: baris[]}}] */
+function cfSinkron_(p) {
+  cfKunci_(p);
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const map = {};
+    (p.ss || []).slice(0, 5).forEach(function (x) {
+      let ss = null;
+      const gid = x.gid || (/^cfss_/.test(x.id) ? '' : x.id);
+      if (gid) { try { ss = SpreadsheetApp.openById(gid); } catch (e) { ss = null; } }
+      if (!ss) {
+        ss = SpreadsheetApp.create((x.name || 'BaganKita') + ' (salinan Cloudflare)');
+        try { const r = props_().getProperty('ROOT_ID'); if (r) DriveApp.getFileById(ss.getId()).moveTo(DriveApp.getFolderById(r)); } catch (e) { }
+      }
+      map[x.id] = ss.getId();
+      Object.keys(x.sheets || {}).forEach(function (n) {
+        const rows = x.sheets[n] || [];
+        let sh = ss.getSheetByName(n); if (!sh) sh = ss.insertSheet(n);
+        const w = rows.reduce(function (m, r) { return Math.max(m, (r || []).length); }, 0);
+        sh.clearContents();
+        if (!rows.length || !w) return;
+        const v = rows.map(function (r) { const a = (r || []).slice(0, w); while (a.length < w) a.push(''); return a; });
+        if (sh.getMaxRows() < v.length) sh.insertRowsAfter(sh.getMaxRows(), v.length - sh.getMaxRows());
+        if (sh.getMaxColumns() < w) sh.insertColumnsAfter(sh.getMaxColumns(), w - sh.getMaxColumns());
+        sh.getRange(1, 1, v.length, w).setNumberFormat('@').setValues(v.map(function (r) { return r.map(function (c) { return c === null || c === undefined ? '' : (typeof c === 'number' ? c : String(c)); }); }));
+      });
+    });
+    // properti (akun admin, pengaturan, ID database) — ID folder Cloudflare tidak ditulis agar Drive lama tetap utuh
+    if (p.props && typeof p.props === 'object') {
+      const pr = props_(), tulis = {};
+      Object.keys(p.props).forEach(function (k) {
+        if (k === 'CF_SECRET' || k === 'VER' || /^__TRIG/.test(k)) return;
+        const v = p.props[k]; if (v === null || v === undefined) return;
+        if (/(^|_)SS_ID$/.test(k)) { const g = map[v] || (p.peta || {})[v] || (/^cfss_/.test(v) ? '' : v); if (g) tulis[k] = String(g); return; }
+        if (/_ID$/.test(k)) return;
+        tulis[k] = String(v);
+      });
+      if (Object.keys(tulis).length) pr.setProperties(tulis, false);
+    }
+    SpreadsheetApp.flush();
+    bump_();   // cache aplikasi Apps Script lama ikut diperbarui
+    return { map: map, waktu: now_() };
+  } finally { lock.releaseLock(); }
+}
+/* ---------- File Cloudflare yang disimpan di Google Drive: foto dokumentasi & bukti pendaftaran ----------
+   base = ID folder Drive terdekat yang sudah ada, path = nama subfolder di bawahnya (dibuat bila belum ada). */
+function cfMap_(base, path, buat) {
+  let f = base ? DriveApp.getFolderById(base) : DriveApp.getRootFolder();
+  (path || []).forEach(function (n) {
+    if (!f) return;
+    const nm = String(n || 'Umum').replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Umum', it = f.getFoldersByName(nm);
+    f = it.hasNext() ? it.next() : (buat ? f.createFolder(nm) : null);
+  });
+  return f;
+}
+function cfUnggah_(p) {
+  cfKunci_(p);
+  if (!p.data) throw new Error('File kosong.');
+  const f = cfMap_(p.base, p.path, true).createFile(Utilities.newBlob(Utilities.base64Decode(p.data), p.mime || 'application/octet-stream', p.name || 'file'));
+  if (p.publik) galBuka_(f);
+  return { id: f.getId(), created: f.getDateCreated().getTime() };
+}
+function cfBuang_(p) {
+  cfKunci_(p);
+  (p.ids || []).slice(0, 50).forEach(function (id) { try { DriveApp.getFileById(id).setTrashed(true); } catch (e) { } });
+  (p.folders || []).slice(0, 10).forEach(function (x) { try { const f = cfMap_(x.base, x.path, false); if (f && (x.path || []).length) f.setTrashed(true); } catch (e) { } });
+  return true;
+}
+function cfDaftar_(p) {
+  cfKunci_(p);
+  const f = cfMap_(p.base, p.path, true), it = f.getFiles(), out = [];
+  while (it.hasNext() && out.length < 300) {
+    const x = it.next(); if (x.isTrashed()) continue;
+    const mt = String(x.getMimeType()); if (mt.indexOf('image/') !== 0) continue;
+    galBuka_(x);
+    out.push({ id: x.getId(), name: x.getName(), mime: mt, created: x.getDateCreated().getTime(), size: x.getSize() });
+  }
+  return { folder: f.getId(), file: out };
+}
+function cfFolder_(p) { cfKunci_(p); return { id: cfMap_(p.base, p.path, true).getId() }; }
+
+
 </script>
 <script>
 window.superAdmin_=function(){return {username:'admin',password:'admin123',nama:'Admin Utama'}};
@@ -5931,7 +6087,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem('pbd_'+k);if(v
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m,err){var t=$('#toast');t.innerHTML=ic(err?'alert':'check')+'<span>'+esc(m)+'</span>';t.className='show'+(err?' err':'');clearTimeout(toast._t);toast._t=setTimeout(function(){t.className=err?'err':''},err?5000:2600)}
-var busyN=0;function busy(on){busyN+=on?1:-1;if(busyN<0)busyN=0;$('#busy').className=busyN?'on':'';var p=$('#busyP');if(!p){p=document.createElement('div');p.id='busyP';p.setAttribute('role','status');p.innerHTML='<i></i><span>Memuat…</span>';document.body.appendChild(p)}p.className=busyN?'on':''}
+var busyN=0;function busy(on){busyN+=on?1:-1;if(busyN<0)busyN=0;clearTimeout(window.__bzT);if(busyN){window.__bzT=setTimeout(function(){if(busyN)$('#busy').className='on'},250)}else $('#busy').className='';var p=$('#busyP');if(!p){p=document.createElement('div');p.id='busyP';p.setAttribute('role','status');p.innerHTML='<i></i><span>Memuat…</span>';document.body.appendChild(p)}p.className=busyN?'on':''}
 /* garis progres tipis di atas layar untuk setiap permintaan ke server (> 250 md), supaya setiap ketukan langsung terasa ditanggapi */
 var NET={n:0,t:0};function netUI(d){NET.n=Math.max(0,NET.n+d);var el=document.getElementById('netbar');if(!el){el=document.createElement('div');el.id='netbar';document.body.appendChild(el)}
   clearTimeout(NET.t);if(NET.n>0)NET.t=setTimeout(function(){el.className='on'},250);else{el.className=el.className==='on'?'off':'';}}
@@ -6489,7 +6645,9 @@ async function pdBukti(id,jenis){var r=await run('buktiLihat',{tid:CUR(),id:id,j
 function warnaKirim(){if(!window.BK_EMB)return;try{var c=getComputedStyle(document.body).backgroundColor,v=getComputedStyle(document.documentElement).getPropertyValue('--cv').trim()||c;if(v===window.__wk)return;window.__wk=v;parent.postMessage({bk:'warna',c:v},'*')}catch(e){}}
 window.addEventListener('message',function(e){var d=e.data;if(!d||d.bk!=='safe')return;var r=document.documentElement.style;r.setProperty('--sat',(+d.t||0)+'px');r.setProperty('--sab',(+d.b||0)+'px')});
 try{if(window.parent!==window&&parent.BK_SAFE){var _sf=parent.BK_SAFE();document.documentElement.style.setProperty('--sat',_sf.t+'px');document.documentElement.style.setProperty('--sab',_sf.b+'px')}}catch(e){}
-(function(){var f=function(){if(!document.getElementById('sbar'))document.body.insertAdjacentHTML('afterbegin','<div id="sbar"></div>')};if(document.body)f();else document.addEventListener('DOMContentLoaded',f)})();
+(function(){var f=function(){if(!document.getElementById('sbar'))document.body.insertAdjacentHTML('afterbegin','<div id="sbar"></div>')};if(document.body)f();else document.addEventListener('DOMContentLoaded',f);
+/* bilah status transparan saat di paling atas (tampilan penuh), buram saat halaman digulir */
+var g=function(){document.documentElement.classList.toggle('gulir',(window.scrollY||document.documentElement.scrollTop||0)>6)};window.addEventListener('scroll',g,{passive:true});g();var nv=function(){var b=document.querySelector('.bnav');document.documentElement.classList.toggle('tanpanav',!b||!b.children.length)};setInterval(nv,700);nv()})();
 var PIN={tunggu:{}};
 function pins(){try{return JSON.parse(ls('pins')||'{}')||{}}catch(e){return {}}}
 function pinSimpan(o){ls('pins',Object.keys(o).length?JSON.stringify(o):null)}
@@ -9340,7 +9498,7 @@ function vVerif(){
 
 
 /* ---------- Tentang aplikasi ---------- */
-var APP_VER='2.29.0 · Desember 2026';
+var APP_VER='2.30.0 · Januari 2027';
 /** Pilihan cara mengirim email: Gmail (aplikasi / web), aplikasi email lain, atau salin alamat. */
 function salin(t){var ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);ok=true}}catch(e){}if(!ok){var i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();try{ok=document.execCommand('copy')}catch(e){}i.remove()}toast(ok?'Disalin: '+t:'Salin manual: '+t)}
 function mailPilih(to,su){var e=encodeURIComponent,ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(navigator.userAgent);
@@ -9372,6 +9530,7 @@ function openAbout(){var kt=(S.brand&&S.brand.kontak)||{},dev=kt.pengembang||'SA
     '<p class="abp">Tinggalkan cara manual dengan kertas dan spreadsheet yang rumit. Semua data tersimpan rapi di Google Drive milik penyelenggara sendiri, bisa dibuka dari ponsel maupun komputer, dan diperbarui secara langsung. Dibuka lewat link resmi, aplikasi tersimpan di perangkat sehingga terbuka hampir seketika dan bisa dipasang di layar utama seperti aplikasi biasa.</p>'+
     '<div class="abf">'+F.map(function(f){return '<div><span class="pic">'+ic(f[0])+'</span><b>'+f[1]+'</b><small>'+f[2]+'</small></div>'}).join('')+'</div>'+
     '<details class="acc abnew"><summary>'+ic('spark')+'Yang baru di versi ini</summary><div><ul>'+[
+      ['2.30','Siap pindah ke Cloudflare (gratis & lebih cepat): server baru, data tetap tersalin ke Google Sheets, migrasi data lama sekali klik'],
       ['2.29','Pendaftaran: kolom email & sampai 5 kolom custom; beranda turnamen 1 baris; tampilan penuh di Safari/Chrome iOS; indikator muat baru'],
       ['2.28.1','Beranda: daftar turnamen di atas cara pakai & bisa disembunyikan; fitur unggulan diperbarui'],
       ['2.28','Beranda depan: animasi cara pakai 5 langkah + tombol Coba demo untuk publik (demo.html di GitHub Pages)'],
